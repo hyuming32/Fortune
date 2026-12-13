@@ -18,6 +18,11 @@ const ziweiArt = Object.fromEntries(await Promise.all(
     name, await imageData("./ziwei-art/" + file + ".webp"),
   ]),
 ));
+const elementArt = Object.fromEntries(await Promise.all(
+  Object.entries({木:"wood", 火:"fire", 土:"earth", 金:"metal", 水:"water"}).map(async ([element, file]) =>
+    [element, await imageData("./bazi-art/" + file + ".webp")]),
+));
 await writeFile(output,template.replace("/*ZODIAC_ART*/",()=>JSON.stringify(art))
   .replace("/*ZIWEI_ART*/",()=>JSON.stringify(ziweiArt))
+  .replace("/*ELEMENT_ART*/",()=>JSON.stringify(elementArt))
   .replace("/*APP_BUNDLE*/",()=>bundle).replace("</html>",()=>"</html>\n<!--\n"+licenses+"\n-->\n"));

@@ -36,6 +36,15 @@ button{color:var(--fg);border:1px solid var(--border);border-radius:9px;backgrou
 .pillars,.palaces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .pillar,.palace{background:var(--inner);border:1px solid var(--border);border-radius:10px;padding:11px 13px}
 .pillar{text-align:center}.pillar strong{display:block;font-size:33px;color:var(--mint);margin:4px 0}
+.bazi-elements{max-width:760px;margin:22px 0 26px}
+.bazi-elements-heading{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;margin-bottom:8px}
+.bazi-elements-heading h3{margin:0}.bazi-elements-heading strong{color:var(--gold)}
+.bazi-element-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(3px,1.2vw,10px);padding:0;margin:0;list-style:none}
+.bazi-element-cards li{border:1px solid var(--border);border-radius:8px;background:var(--inner);padding:clamp(2px,.6vw,5px);text-align:center;font-size:clamp(12px,2vw,16px)}
+.bazi-element-cards img{display:block;width:100%;height:auto;border-radius:4px}
+.bazi-element-cards span{display:block;margin:3px 0;color:var(--muted);font-variant-numeric:tabular-nums}
+.bazi-element-cards .day-element{border-color:var(--gold);background:#39352e}
+.bazi-element-cards .day-element span{color:var(--gold)}
 .palace{min-height:105px}.palace h4{color:var(--gold);display:flex;justify-content:space-between;align-items:center;gap:4px}
 .palace p{line-height:1.4;margin-top:4px;font-size:14px}.palace small{font-size:13px}
 .central{border-color:var(--gold)}
@@ -47,6 +56,14 @@ button{color:var(--fg);border:1px solid var(--border);border-radius:9px;backgrou
 .ziwei-star{min-height:40px;padding:3px 7px;color:var(--gold);font-size:14px;background:var(--panel)}
 .ziwei-star:hover,.ziwei-chart-heading button:hover{border-color:var(--gold)}
 .ziwei-stars li small{line-height:1.2}
+.life-palace-portraits{margin-top:22px;padding:clamp(12px,2.5vw,20px);border:1px solid var(--gold);border-radius:12px;background:var(--inner)}
+.life-palace-heading{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.life-palace-heading h3{margin:0;color:var(--gold);font-size:clamp(20px,4vw,24px)}
+.life-palace-cards{display:flex;gap:8px}
+.life-palace-card{flex:0 1 310px;min-width:0;display:flex;flex-direction:column;padding:0;overflow:hidden;text-align:left;background:var(--panel)}
+.life-palace-card:hover{border-color:var(--gold)}
+.life-palace-card img{width:100%;height:auto;display:block;background:#c5ac83}
+.life-palace-card-caption{display:grid;gap:2px;padding:7px 9px;color:var(--gold);font-size:clamp(13px,3.7vw,16px)}
 .ziwei-portrait{color:var(--fg);background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:clamp(12px,3vw,22px);width:min(680px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto}
 .ziwei-portrait::backdrop{background:#080c14cc}
 .ziwei-portrait-header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
@@ -173,5 +190,6 @@ caption{text-align:left;color:var(--muted);margin-bottom:8px}td,th{padding:5px 6
 </dialog>
 <script type="application/json" id="zodiac-art-data">/*ZODIAC_ART*/</script>
 <script type="application/json" id="ziwei-art-data">/*ZIWEI_ART*/</script>
+<script type="application/json" id="element-art-data">/*ELEMENT_ART*/</script>
 <script>/*APP_BUNDLE*/</script>
 </body></html>

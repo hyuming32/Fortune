@@ -4,6 +4,7 @@ import {
 } from "./engine.mjs";
 import { westAnalysis, westDetails, withBirthTimeSamples } from "./western-reading/reading.mjs";
 import { baziReading } from "./bazi-reading/reading.mjs";
+import { dayMasters, elementCycle } from "./bazi-reading/day-masters.mjs";
 import { ziweiReading } from "./ziwei-reading/reading.mjs";
 import { majorStars } from "./ziwei-reading/major-stars.mjs";
 import { portraits } from "./ziwei-reading/portraits.mjs";
@@ -27,6 +28,7 @@ let queued = 0;
 let selectedZodiac = null;
 const zodiacArt = JSON.parse($("#zodiac-art-data").textContent);
 const ziweiArt = JSON.parse($("#ziwei-art-data").textContent);
+const elementArt = JSON.parse($("#element-art-data").textContent);
 const portraitDialog = $("#ziwei-portrait");
 const portraitSelect = $("#ziwei-portrait-select");
 for (const name of Object.keys(portraits)) portraitSelect.add(new Option(name, name));
@@ -153,20 +155,70 @@ function renderPortrait() {
 portraitSelect.addEventListener("change", renderPortrait);
 $("#ziwei-portrait-close").addEventListener("click", () => portraitDialog.close());
 
+function renderBaziElements(pillars) {
+  const dayStem = pillars[2].value[0];
+  const dayElement = dayMasters[dayStem].element;
+  const counts = Object.fromEntries([...elementCycle].map(element => [element, 0]));
+  for (const { value, hidden } of pillars) {
+    counts[dayMasters[value[0]].element]++;
+    counts[dayMasters[hidden[0].stem].element]++;
+  }
+
+  const cards = [...elementCycle].map(element => `<li class="${element === dayElement ? "day-element" : ""}">
+    <img src="${elementArt[element]}" width="300" height="628" alt="${element}">
+    <span>${counts[element]} 個</span>
+  </li>`).join("");
+  return `<section class="bazi-elements" aria-labelledby="bazi-elements-title">
+    <div class="bazi-elements-heading">
+      <h3 id="bazi-elements-title">五行分布</h3>
+      <p>你的日主 <strong>${dayStem}${dayElement}</strong></p>
+    </div>
+    <ul class="bazi-element-cards" role="list">${cards}</ul>
+    <p class="note">四個天干與四個地支的本氣各計一次，共八個。命局強弱可見下方的本命解讀。</p>
+  </section>`;
+}
+
 function renderBazi(data,period) {
   const {summary, expanded} = baziReading(data);
   const cards = data.pillars.map(p => `<article class="pillar"><p>${esc(p.label)} · ${esc(p.ten)}</p>
   <strong>${esc(p.value)}</strong><p>藏干　${esc(p.hidden.map(h=>h.stem+h.ten).join("、"))}</p></article>`).join("");
   return `<h3>四柱命盤</h3><div class="pillars">${cards}</div>
-  <p class="muted">節令區間　${esc(data.fromTerm)}至${esc(data.nextTerm)}</p>${period}${blocks(summary,expanded)}`;
+  <p class="muted">節令區間　${esc(data.fromTerm)}至${esc(data.nextTerm)}</p>
+  ${renderBaziElements(data.pillars)}${period}${blocks(summary,expanded)}`;
 }
 const locations = {巳:[1,1],午:[1,2],未:[1,3],申:[1,4],辰:[2,1],酉:[2,4],卯:[3,1],戌:[3,4],寅:[4,1],丑:[4,2],子:[4,3],亥:[4,4]};
+const starStatus = ({ mutagen, brightness }) =>
+  [mutagen && "化" + mutagen, brightness].filter(Boolean).join(" · ");
+
+function renderLifePalacePortraits(palace) {
+  const cards = palace.majorStars.map(star => {
+    const { name } = star;
+    const [, person] = portraits[name];
+    const status = starStatus(star);
+    return `<button type="button" class="life-palace-card" data-ziwei-star="${esc(name)}" aria-haspopup="dialog">
+      <img src="${ziweiArt[name]}" alt="" width="768" height="512" decoding="async">
+      <span class="life-palace-card-caption">
+        <strong>${esc(name)}・${esc(person)}</strong>
+        ${status ? `<small>${esc(status)}</small>` : ""}
+      </span>
+    </button>`;
+  }).join("");
+  return `<section class="life-palace-portraits" aria-labelledby="life-palace-title">
+    <div class="life-palace-heading">
+      <h3 id="life-palace-title">命宮主星</h3>
+      <span class="muted">${esc(palace.heavenlyStem + palace.earthlyBranch)}宮</span>
+    </div>
+    ${cards ? `<div class="life-palace-cards">${cards}</div>` : '<p class="muted">命宮為空宮，無十四主星坐守。</p>'}
+  </section>`;
+}
+
 function renderZiwei(z,reading,period,flow) {
+  const lifePalace = z.palaces.find(p => p.name === "命宮");
   const overlays=new Map((flow?.overlays??[]).map(p=>[p.branch,p]));
   const cards = z.palaces.map(p=>{
     const [row,col] = locations[p.earthlyBranch];
     const principal = p.majorStars.map(s => {
-      const status = [s.mutagen && "化" + s.mutagen, s.brightness].filter(Boolean).join(" · ");
+      const status = starStatus(s);
       return `<li><button class="ziwei-star" type="button" data-ziwei-star="${esc(s.name)}" aria-haspopup="dialog">${esc(s.name)}</button>${status ? `<small>${esc(status)}</small>` : ""}</li>`;
     }).join("");
     const second = p.minorStars.map(s=>s.name+(s.mutagen?"化"+s.mutagen:"")).join("　");
@@ -183,7 +235,8 @@ function renderZiwei(z,reading,period,flow) {
   return `<div class="ziwei-chart-heading"><h3>十二宮本命盤</h3>
   <button type="button" data-ziwei-star="紫微" aria-haspopup="dialog">十四主星圖鑑</button></div>
   <div class="palaces">${cards}
-  <article class="palace center"><strong>${esc(z.fiveElementsClass)}</strong><p>${esc(z.lunarDate)}　${esc(z.time)}</p></article></div>${period}${blocks(summary,details)}`;
+  <article class="palace center"><strong>${esc(z.fiveElementsClass)}</strong><p>${esc(z.lunarDate)}　${esc(z.time)}</p></article></div>
+  ${renderLifePalacePortraits(lifePalace)}${period}${blocks(summary,details)}`;
 }
 function renderZodiacGallery(sunSign) {
   const index = selectedZodiac ?? sunSign ?? 0;
