@@ -31,8 +31,61 @@ button{color:var(--fg);border:1px solid var(--border);border-radius:9px;backgrou
 .preview b{display:block;font-size:19px}.gold{color:var(--gold)}.mint{color:var(--mint)}.blue{color:var(--blue)}
 .sequence{border-top:1px solid var(--border);padding-top:14px}details{margin-top:20px;color:var(--muted)}summary{cursor:pointer}details p{margin-top:7px}
 #results{margin-top:28px}#result-heading{outline:0;margin-bottom:2px}.result-meta{color:var(--muted);margin-bottom:14px}
-.tabs{display:flex;gap:8px;overflow:auto;margin-bottom:22px;padding:3px}.tabs button{white-space:nowrap}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px;padding:3px}.tabs button{white-space:nowrap}
 .tabs [aria-selected=true]{border-color:var(--gold);color:var(--gold);background:#39352e}
+.result-header{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:4px}
+.copy-btn{font-size:14px;min-height:38px;color:var(--gold);border-color:var(--gold)}
+.copy-btn:hover{background:#39352e}
+.profiles-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--inner)}
+.profiles-bar select{flex:1 1 180px;height:40px;font-size:14px}
+.profiles-bar button{min-height:40px;font-size:14px;padding:4px 12px}
+.advanced-options{margin:0;padding:10px 14px;border:1px solid var(--border);border-radius:10px;background:var(--inner)}
+.advanced-options summary{font-size:15px;color:var(--gold);font-weight:500}
+.advanced-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.advanced-grid label{font-size:14px;color:var(--muted)}
+.advanced-grid select{height:40px;font-size:14px}
+.resonance-wrap{margin-top:18px;padding-top:16px;border-top:1px solid var(--border)}
+.resonance-wrap h3{font-size:19px;color:var(--gold);margin-bottom:10px}
+.resonance-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.resonance-card{background:var(--inner);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.resonance-card h4{font-size:16px;color:var(--fg);display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;background:#39352e;color:var(--gold);border:1px solid var(--gold)}
+.badge-mint{background:#1b3634;color:var(--mint);border-color:var(--mint)}
+.badge-warn{background:#3d242a;color:#ffb4b4;border-color:#b97586}
+.resonance-card ul{margin:0 0 8px;padding-left:18px;font-size:14px;color:var(--muted)}
+.resonance-card li{margin-bottom:4px}.resonance-card li strong{color:var(--fg)}
+.resonance-advice{font-size:14px;color:var(--mint);border-top:1px dashed var(--border);padding-top:8px}
+.classical-card{margin:18px 0 22px;padding:16px 18px;border:1px solid var(--gold);border-radius:12px;background:var(--inner)}
+.classical-card h4{color:var(--gold);margin-bottom:10px}
+.classical-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 14px;margin-bottom:10px;font-size:14px}
+.classical-grid dt{color:var(--muted);font-size:13px}.classical-grid dd{margin:2px 0 0;font-weight:500}
+.pillar-meta{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.45}
+.palace{cursor:pointer;transition:border-color .15s,background .15s}
+.palace:hover{border-color:var(--blue)}
+.palace-fly-source{border-color:var(--gold)!important;box-shadow:0 0 0 1px var(--gold) inset;background:#262d38}
+.palace-fly-hit{border-color:var(--mint)!important;background:#1a2f36}
+.laiyin-badge{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:4px;font-size:11px;background:#39352e;color:var(--gold);border:1px solid var(--gold)}
+.zihua-tags{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
+.zihua-out{font-size:11px;padding:1px 5px;border-radius:4px;background:#3d242a;color:#ffb4b4}
+.zihua-in{font-size:11px;padding:1px 5px;border-radius:4px;background:#1d3347;color:var(--blue)}
+.fly-panel{margin:14px 0 18px;padding:14px 16px;border:1px solid var(--mint);border-radius:12px;background:var(--inner)}
+.fly-panel h4{color:var(--mint);margin-bottom:8px;font-size:16px}
+.fly-chips{display:flex;flex-wrap:wrap;gap:8px;font-size:14px}
+.fly-chip{padding:6px 10px;border-radius:8px;background:var(--panel);border:1px solid var(--border)}
+.hex-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:14px 0 20px}
+.hex-card{background:var(--inner);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.hex-card h4{color:var(--gold);margin-bottom:8px}
+.yao-stack{display:flex;flex-direction:column-reverse;gap:6px;margin:12px 0;max-width:180px}
+.yao-line{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.yao-bar{flex:1;height:8px;display:flex;gap:14px}
+.yao-yang{flex:1;background:var(--gold);border-radius:2px}
+.yao-yin{flex:1;background:var(--blue);border-radius:2px}
+.yao-active .yao-yang,.yao-active .yao-yin{background:var(--mint);box-shadow:0 0 8px #a6d4ca88}
+.yao-active{color:var(--mint);font-weight:700}
+.wuyun-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:14px 0 20px}
+.wuyun-card{background:var(--inner);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.wuyun-card h4{color:var(--gold);margin-bottom:8px}
+.step-active{background:#1d3538;font-weight:600}
 .pillars,.palaces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .pillar,.palace{background:var(--inner);border:1px solid var(--border);border-radius:10px;padding:11px 13px}
 .pillar{text-align:center}.pillar strong{display:block;font-size:33px;color:var(--mint);margin:4px 0}
@@ -116,20 +169,25 @@ caption{text-align:left;color:var(--muted);margin-bottom:8px}td,th{padding:5px 6
 @media(max-width:700px){.timeline-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.timeline-panel{padding:14px}}
 [hidden]{display:none!important}footer{margin:24px 0 0;color:var(--muted);font-size:14px}
 @media(max-width:850px){.entry,.western{grid-template-columns:1fr}.bar,main{width:calc(100% - 32px)}.box{padding:19px}.bar small{display:none}}
-@media(max-width:520px){.fields{grid-template-columns:1fr}.pillars{grid-template-columns:1fr 1fr}.palaces{gap:4px}.palace{min-height:96px;padding:6px 5px}.palace h4{display:block;font-size:14px}.palace p{font-size:11px}.center strong{font-size:20px}.reading{padding:12px}.buttonrow{align-items:stretch}}
-@media(max-width:520px){.ziwei-stars{gap:4px}.ziwei-star{min-height:36px;padding:2px 4px;font-size:12px}.ziwei-stars li small{font-size:10px}.ziwei-chart-heading h3{font-size:20px}}
+@media(max-width:520px){.fields,.advanced-grid{grid-template-columns:1fr}.pillars{grid-template-columns:1fr 1fr}.palaces{grid-template-columns:1fr 1fr;gap:8px}.palace{grid-area:auto!important;min-height:auto;padding:10px}.center{grid-column:1/-1;order:-1}.palace h4{font-size:15px}.palace p{font-size:12px}.center strong{font-size:20px}.reading{padding:12px}.buttonrow{align-items:stretch}}
+@media(max-width:520px){.ziwei-stars{gap:4px}.ziwei-star{min-height:34px;padding:2px 6px;font-size:13px}.ziwei-stars li small{font-size:11px}.ziwei-chart-heading h3{font-size:20px}}
 </style></head>
 <body>
 <header><div class="bar"><div class="brand"><b aria-hidden="true">⊕</b> 命盤工作台</div><small>離線版 · 國曆與自訂出生地</small></div></header>
 <main>
-<h1>輸入出生資料</h1><p class="lede">填寫一次，查看紫微斗數、子平八字和西洋占星。</p>
+<h1>輸入出生資料</h1><p class="lede">填寫一次，整合排盤紫微（三合＋欽天四化）、子平八字、西洋占星、河洛易經卦與五運六氣。</p>
 <div class="entry">
 <form class="box" id="birth-form" aria-label="出生資料">
+<div class="profiles-bar" aria-label="本地命盤簿">
+  <select id="saved-profiles" aria-label="已儲存的命盤"><option value="">— 本地命盤簿（純本機儲存）—</option></select>
+  <button type="button" id="save-profile">儲存目前資料</button>
+  <button type="button" id="delete-profile">刪除</button>
+</div>
 <div class="fields"><div><label for="date">出生日期</label><input id="date" type="date" value="2000-01-01" min="1901-01-01" max="2099-12-31" required></div>
 <div><label for="time">出生時間</label><input id="time" type="time" value="12:00" required>
 <label class="check"><input type="checkbox" id="unknown">時間不確定</label></div></div>
 <div><label for="place">出生地</label><select id="place"></select>
-<p class="note" id="preset-location-note">台灣地點使用台灣時區。</p>
+<p class="note" id="preset-location-note">台灣地點使用台灣時區，並自動依經度計算真太陽時差供參考。</p>
 <div class="location-fields" id="custom-location" hidden>
 <div class="fields">
 <div><label for="latitude">緯度</label><input id="latitude" type="number" step="any" min="-90" max="90" placeholder="35.6762" aria-describedby="coordinate-note" required disabled></div>
@@ -139,21 +197,31 @@ caption{text-align:left;color:var(--muted);margin-bottom:8px}td,th{padding:5px 6
 <div><label for="birth-zone">出生時區</label><input id="birth-zone" type="text" placeholder="Asia/Tokyo 或 +09:00" autocapitalize="none" spellcheck="false" aria-describedby="zone-note" required disabled>
 <p class="note" id="zone-note">出生時間請填當地鐘錶時間。時區名稱會按出生日期套用裝置的時區紀錄。手填 UTC 時差時，請填出生當時的時差（含當時的夏令時間）。</p></div>
 </div></div>
-<div><label for="gender">紫微排盤性別</label><select id="gender"><option>男</option><option>女</option></select></div>
-<div class="buttonrow"><button class="primary" type="submit">排出三張命盤 →</button><button type="button" id="demo">載入範例</button></div>
+<div><label for="gender">排盤性別</label><select id="gender"><option>男</option><option>女</option></select></div>
+<details class="advanced-options">
+  <summary>進階排盤選項（真太陽時、晚子時、四化流派、分宮制）</summary>
+  <div class="advanced-grid">
+    <div><label for="opt-truesolar">中式排盤時間基準</label><select id="opt-truesolar"><option value="off" selected>當地鐘錶時間（預設）</option><option value="on">依出生地經度校正真太陽時</option></select></div>
+    <div><label for="opt-latezi">晚子時（23:00–23:59）日柱</label><select id="opt-latezi"><option value="same-day" selected>沿用當日日柱（預設）</option><option value="next-day">23:00 換次日日柱</option></select></div>
+    <div><label for="opt-geng">紫微庚干四化流派</label><select id="opt-geng"><option value="qintian" selected>欽天正統（陽武陰同）</option><option value="fu">天府版（陽武府同）</option></select></div>
+    <div><label for="opt-house">西洋占星分宮制</label><select id="opt-house"><option value="placidus" selected>Placidus 分宮制（預設）</option><option value="whole-sign">整宮制（Whole Sign）</option></select></div>
+  </div>
+</details>
+<div class="buttonrow"><button class="primary" type="submit">排出五合一命盤 →</button><button type="button" id="demo">載入範例</button></div>
 <p id="status" role="alert"></p>
 </form>
 <aside class="box" aria-label="結果內容"><h2>排盤結果</h2>
 <div class="list">
-<div class="preview"><span class="icon gold" aria-hidden="true">▦</span><div><b class="gold">紫微斗數</b><small>命宮三方四正、輔曜與生年四化</small></div></div>
-<div class="preview"><span class="icon mint" aria-hidden="true">▥</span><div><b class="mint">子平八字</b><small>日主性格、天賦與合作方式</small></div></div>
-<div class="preview"><span class="icon blue" aria-hidden="true">◎</span><div><b class="blue">西洋占星</b><small>守護星、落宮與緊密相位</small></div></div>
+<div class="preview"><span class="icon gold" aria-hidden="true">▦</span><div><b class="gold">紫微斗數（三合＋欽天四化）</b><small>十二宮星曜、來因宮、離心／向心自化與點擊飛星</small></div></div>
+<div class="preview"><span class="icon mint" aria-hidden="true">▥</span><div><b class="mint">子平八字（三書整合）</b><small>格局、月令司令、喜用五行、空亡長生與歲運合沖</small></div></div>
+<div class="preview"><span class="icon blue" aria-hidden="true">◎</span><div><b class="blue">西洋占星</b><small>十大行星、北交點、幸運點、Placidus／整宮與行運</small></div></div>
+<div class="preview"><span class="icon gold" aria-hidden="true">☰</span><div><b class="gold">河洛易經卦 × 五運六氣</b><small>八字轉先後天卦與元堂爻、黃帝內經體質與年度養生</small></div></div>
 </div>
-<p class="sequence">命盤 → 古籍依據 → 白話解讀</p>
+<p class="sequence">五盤同參 → 跨系統時間軸共鳴 → 一鍵複製 Markdown</p>
 </aside></div>
 <section id="timeline" class="box" hidden aria-labelledby="timeline-title">
 <h2 id="timeline-title">人生時間軸</h2>
-<p class="muted">同一查詢時刻連動紫微、八字與西洋行運。日期與時間採台灣標準時間 UTC+08:00。</p>
+<p class="muted">同一查詢時刻連動紫微、八字、西洋行運、河洛大運與五運六氣。日期與時間採台灣標準時間 UTC+08:00。</p>
 <div class="timeline-controls" id="timeline-controls">
   <div class="timeline-year"><label for="timeline-slider">年份滑桿</label><input id="timeline-slider" type="range" min="1901" max="2099" step="1"><output id="timeline-year-label" for="timeline-slider">2026 年</output></div>
   <div><label for="timeline-year">直接輸入年份</label><input id="timeline-year" type="number" min="1901" max="2099" step="1"></div>
@@ -162,20 +230,26 @@ caption{text-align:left;color:var(--muted);margin-bottom:8px}td,th{padding:5px 6
   <div><label for="timeline-orb">西洋行運容許度</label><select id="timeline-orb"><option value="2">2°</option><option value="2.5" selected>2.5°</option><option value="3">3°</option></select></div>
 </div>
 <p id="timeline-status" class="muted" role="status"></p><div id="timeline-summary" class="timeline-summary" aria-live="polite"></div>
+<div id="timeline-resonance" class="resonance-wrap" hidden aria-live="polite"></div>
 </section>
 <section class="box" id="results" hidden>
-<h2 id="result-heading" tabindex="-1">排盤結果</h2><p id="result-meta" class="result-meta"></p>
+<div class="result-header">
+  <div><h2 id="result-heading" tabindex="-1">排盤結果</h2><p id="result-meta" class="result-meta"></p></div>
+  <button type="button" id="copy-markdown" class="copy-btn">複製 Markdown 報告</button>
+</div>
 <div class="tabs" role="tablist" aria-label="切換命盤">
 <button type="button" role="tab" id="tab-ziwei" aria-controls="chart-panel" data-chart="ziwei">紫微斗數</button>
 <button type="button" role="tab" id="tab-bazi" aria-controls="chart-panel" data-chart="bazi">子平八字</button>
 <button type="button" role="tab" id="tab-west" aria-controls="chart-panel" data-chart="west">西洋占星</button>
+<button type="button" role="tab" id="tab-heluo" aria-controls="chart-panel" data-chart="heluo">河洛易經卦</button>
+<button type="button" role="tab" id="tab-wuyun" aria-controls="chart-panel" data-chart="wuyun">五運六氣養生</button>
 </div><div id="chart-panel" role="tabpanel" tabindex="0"></div>
 </section>
 <details><summary>排盤設定與版本</summary>
-<p>適用國曆 1901–2099。西洋採出生座標、熱帶黃道與 Placidus 宮制，極圈內採等宮制。台灣預設地點的中式排盤採 UTC+08:00 標準時間。自訂地點的紫微、八字日時採出生地鐘錶時間，八字年月以實際節氣時刻判定，晚子日柱沿用當日。紫微採 iztro 預設安星與閏月規則。</p>
-<p>解析採本命盤規則，古籍是判讀依據，白話段落會使用該盤實際排出的星曜、宮位、藏干或角距。</p>
+<p>適用國曆 1901–2099。西洋占星支援 Placidus 與整宮制（極圈內預設採等宮制），並計算平均北交點與福點。中式排盤支援當地鐘錶時間與經度真太陽時校正、晚子時換日切換、紫微欽天四化（來因宮、離心／向心自化與宮干飛星）、《河洛理數》先後天卦與《黃帝內經・五運六氣》。</p>
+<p>解析採本命盤與古典規則，古籍是判讀依據，白話段落會使用該盤實際排出的星曜、宮位、藏干、自化或角距。</p>
 </details>
-<footer>出生資料只用於本頁計算，程式不會上傳或主動儲存。</footer>
+<footer>出生資料只用於本頁計算；若您主動使用「本地命盤簿」，資料僅儲存在您這台裝置的瀏覽器 localStorage，絕不上傳任何伺服器。</footer>
 </main>
 <dialog class="ziwei-portrait" id="ziwei-portrait" aria-labelledby="ziwei-portrait-name">
   <div class="ziwei-portrait-header">

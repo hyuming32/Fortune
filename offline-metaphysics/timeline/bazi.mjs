@@ -8,10 +8,13 @@ const groupLabels = ["比劫","食傷","財","官殺","印"];
 const groupNotes = [
   "同儕、協力與資源分配", "表達、作品與交付", "成本、資源運用與成果", "規格、責任與界線", "學習、方法與支持",
 ];
-const zh = (ten) => ten.replace(/财/g,"財").replace(/伤/g,"傷").replace(/杀/g,"殺");
+const zh = (ten) => ten.replace(/[财伤杀种谷蛰满处]/g, (c) => ({财:"財",伤:"傷",杀:"殺",种:"種",谷:"穀",蛰:"蟄",满:"滿",处:"處"})[c]);
 const fiveHarmonies = [["甲己","土"],["乙庚","金"],["丙辛","水"],["丁壬","木"],["戊癸","火"]];
+const stemClashes = ["甲庚","乙辛","丙壬","丁癸"];
+const sixHarmonies = [["子丑","土"],["寅亥","木"],["卯戌","火"],["辰酉","金"],["巳申","水"],["午未","火土"]];
 const clashes = ["子午","丑未","寅申","卯酉","辰戌","巳亥"];
 const harms = ["子未","丑午","寅巳","卯辰","申亥","酉戌"];
+const breaks = ["子酉","丑辰","寅亥","卯午","巳申","未戌"];
 const punishPairs = ["子卯","寅巳","巳申","申寅","丑戌","戌未","未丑"];
 const selfPunish = "辰午酉亥";
 const combinations = [["申子辰","水"],["亥卯未","木"],["寅午戌","火"],["巳酉丑","金"]];
@@ -45,7 +48,7 @@ export function baziTimeline(birth,pillars,gender) {
     periods.push({id:"bazi-"+(i+1),from,until:plusCalendar(start,(i+1)*10),
       value:LunarUtil.JIA_ZI[mod(monthIndex+(forward?1:-1)*(i+1),60)]});
   }
-  return {forward,term:term.getName(),termStamp,seconds,startAge,start,periods};
+  return {forward,term:zh(term.getName()),termStamp,seconds,startAge,start,periods};
 }
 
 function tag(master,stem) {
@@ -68,7 +71,12 @@ export function layerInteractions(input) {
       if (a.layer===b.layer) continue;
       const hit=fiveHarmonies.find(([pair])=>matches(pair,a.stem,b.stem));
       if(hit) result.push({kind:"天干五合",values:hit[0],element:hit[1],nodes:[a,b],location:"stem"});
-      for(const [rules,kind] of [[clashes,"地支六沖"],[harms,"地支六害"],[punishPairs,"地支相刑"]]) {
+      if(stemClashes.some(p=>matches(p,a.stem,b.stem))) {
+        result.push({kind:"天干相沖",values:a.stem+b.stem,nodes:[a,b],location:"stem"});
+      }
+      const sixHit=sixHarmonies.find(([pair])=>matches(pair,a.branch,b.branch));
+      if(sixHit) result.push({kind:"地支六合",values:a.branch+b.branch,element:sixHit[1],nodes:[a,b],location:"branch"});
+      for(const [rules,kind] of [[clashes,"地支六沖"],[harms,"地支六害"],[breaks,"地支相破"],[punishPairs,"地支相刑"]]) {
         if(rules.some(p=>matches(p,a.branch,b.branch))) {
           result.push({kind,values:a.branch+b.branch,nodes:[a,b],location:"branch"});
         }

@@ -74,9 +74,9 @@ export function describePattern(pattern, chart) {
       return {title:`${kind}｜太陽是你的天然解方`,evidence,
         body:`${strain}。${moonSaturnContext(axis)}太陽同時接到月亮和土星的支持，讓你有機會同時照顧關係與責任。你可以${action}，把原本用來苛責自己的標準變成能逐步達成的練習。跟伴侶或搭檔談分工時，直接說「我希望你怎麼回應」和「這是我能承擔的部分」，你往往更能把可靠和親近一起留在關係裡。`};
     }
-    return {title:`${kind}｜${outlet.name}是你的天然解方`,evidence,
+    return {title:`${kind}（${axis.a.name}×${axis.b.name}）｜${outlet.name}是你的天然解方`,evidence,
       body:`${axis.a.name}和${axis.b.name}的對分讓你反覆遇到同一種拉扯。${strain}。${moonSaturnContext(axis)}${outlet.name}能替兩邊找到出口。你可以${action}。${pair(first)[0]}，也有另一股支持讓事情走得下去。${pair(second)[0]}。把這些能力用回當下的分歧，兩端就比較容易一起照顧到。`};
   }
-  return {title:`${kind}｜壓力集中在${outlet.name}`,evidence,
+  return {title:`${kind}（${axis.a.name}×${axis.b.name}）｜壓力集中在${outlet.name}`,evidence,
     body:`${strain}。${moonSaturnContext(axis)}這份拉扯會一起推到${outlet.name}身上。你可能同時遇到兩種反應。${pair(first)[1]}。${pair(second)[1]}。最能打開局面的同樣是${outlet.name}。先${action}，讓張力落到一個能控制的步驟，避免三邊同時用力。`};
 }
