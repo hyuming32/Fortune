@@ -19,6 +19,8 @@ import { timelineSummary, renderZiweiTimeline, renderBaziTimeline, renderTransit
 import { heluoAnalysis } from "./extra/heluo.mjs";
 import { analyzeWuyunYear } from "./extra/wuyun.mjs";
 import { crossSystemResonance } from "./extra/synthesis.mjs";
+import { scanZeriRange, ZERI_EVENTS, BRANCH_TO_ZODIAC } from "./extra/zeri.mjs";
+import { castMeihuaByTime, castMeihuaByNumbers } from "./extra/meihua.mjs";
 
 const $ = (s) => document.querySelector(s);
 const form = $("#birth-form");
@@ -28,12 +30,18 @@ const place = $("#place");
 const unknown = $("#unknown");
 const clock = $("#time");
 const output = $("#chart-panel");
-const TAB_ORDER = ["ziwei", "bazi", "west", "heluo", "wuyun"];
+const TAB_ORDER = ["ziwei", "bazi", "west", "heluo", "wuyun", "zeri", "meihua"];
 let selected = "ziwei", data = null;
 let snapshot = null;
 let queued = 0;
 let selectedZodiac = null;
 let selectedFlyBranch = null;
+const todayYmd = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+const zeriState = { start: todayYmd(), days: 30, event: "通用", avoid: "" };
+const meihuaState = { question: "", n1: "", n2: "", n3: "", result: null, error: "" };
 
 const zodiacArt = JSON.parse($("#zodiac-art-data").textContent);
 const ziweiArt = JSON.parse($("#ziwei-art-data").textContent);
@@ -262,6 +270,38 @@ output.addEventListener("click", (event) => {
     const br = palaceEl.dataset.palaceBranch;
     selectedFlyBranch = selectedFlyBranch === br ? null : br;
     render();
+    return;
+  }
+  if (event.target.closest("[data-meihua-time]")) {
+    meihuaState.question = output.querySelector("#mh-q")?.value.trim() || "";
+    meihuaState.error = "";
+    meihuaState.result = castMeihuaByTime(new Date(), meihuaState.question);
+    render();
+    return;
+  }
+  if (event.target.closest("[data-meihua-num]")) {
+    meihuaState.question = output.querySelector("#mh-q")?.value.trim() || "";
+    meihuaState.n1 = output.querySelector("#mh-n1")?.value.trim() || "";
+    meihuaState.n2 = output.querySelector("#mh-n2")?.value.trim() || "";
+    meihuaState.n3 = output.querySelector("#mh-n3")?.value.trim() || "";
+    try {
+      meihuaState.error = "";
+      meihuaState.result = castMeihuaByNumbers(meihuaState.n1, meihuaState.n2, meihuaState.n3, meihuaState.question);
+    } catch (err) {
+      meihuaState.error = err.message;
+    }
+    render();
+    return;
+  }
+  if (event.target.closest("[data-meihua-rand]")) {
+    meihuaState.question = output.querySelector("#mh-q")?.value.trim() || "";
+    const r1 = Math.floor(Math.random() * 64) + 1;
+    const r2 = Math.floor(Math.random() * 64) + 1;
+    const r3 = Math.floor(Math.random() * 6) + 1;
+    meihuaState.n1 = String(r1); meihuaState.n2 = String(r2); meihuaState.n3 = String(r3);
+    meihuaState.error = "";
+    meihuaState.result = castMeihuaByNumbers(r1, r2, r3, meihuaState.question);
+    render();
   }
 });
 
@@ -442,6 +482,14 @@ function renderZodiacGallery(sunSign) {
   </section>`;
 }
 output.addEventListener("change", (event) => {
+  if (event.target.matches("[data-zeri-ctrl]")) {
+    zeriState.start = output.querySelector("#zr-start")?.value || todayYmd();
+    zeriState.days = Number(output.querySelector("#zr-days")?.value || 30);
+    zeriState.event = output.querySelector("#zr-event")?.value || "通用";
+    zeriState.avoid = output.querySelector("#zr-avoid")?.value ?? "";
+    render();
+    return;
+  }
   if (!event.target.matches("[data-zodiac-select]")) return;
   selectedZodiac = Number(event.target.value);
   const figure = output.querySelector(".zodiac-art");
@@ -496,7 +544,7 @@ function renderWest(w, period) {
 }
 
 // ---------- 河洛易經卦渲染 ----------
-function renderYaoStack(bits, highlightPos) {
+function renderYaoStack(bits, highlightPos, label = "元堂") {
   const names = ["初", "二", "三", "四", "五", "上"];
   return `<div class="yao-stack">${bits.map((b, i) => {
     const pos = i + 1;
@@ -504,7 +552,7 @@ function renderYaoStack(bits, highlightPos) {
     const bar = b === 1
       ? `<span class="yao-yang"></span>`
       : `<span class="yao-yin"></span><span class="yao-yin"></span>`;
-    return `<div class="yao-line${isHit ? " yao-active" : ""}"><span>${names[i]}爻</span><div class="yao-bar">${bar}</div><span>${isHit ? "元堂" : ""}</span></div>`;
+    return `<div class="yao-line${isHit ? " yao-active" : ""}"><span>${names[i]}爻</span><div class="yao-bar">${bar}</div><span>${isHit ? label : ""}</span></div>`;
   }).join("")}</div>`;
 }
 
@@ -569,6 +617,107 @@ function renderWuyun(natalWy, flowWy) {
   <div class="timeline-table"><table><thead><tr><th>氣步</th><th>節氣區間</th><th>主氣</th><th>客氣</th><th>客主加臨順逆</th></tr></thead>
   <tbody>${stepRows}</tbody></table></div>` : ""}
   <p class="note">五運六氣為古典體質與季節養生參考，非醫療診斷；若有身體不適請諮詢專業醫師。</p>`;
+}
+
+// ---------- 《協紀辨方書》個人化黃道擇日渲染 ----------
+function renderZeri() {
+  const natalYearBranch = data && !data.unknown ? data.chinese.pillars[0].value[1] : "";
+  const effectiveAvoid = zeriState.avoid === "none" ? "" : (zeriState.avoid || natalYearBranch);
+  const avoidLabel = effectiveAvoid ? `自動避開沖屬「${BRANCH_TO_ZODIAC[effectiveAvoid]}（${effectiveAvoid}）」` : "不限生肖避沖";
+  const allDays = scanZeriRange(zeriState.start, zeriState.days, zeriState.event, effectiveAvoid);
+  const recommended = allDays
+    .filter((d) => !d.clashSelf && (d.grade === "上吉" || d.grade === "吉"))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 10);
+
+  const eventOptions = Object.keys(ZERI_EVENTS).map((k) =>
+    `<option value="${k}"${k === zeriState.event ? " selected" : ""}>${k}</option>`).join("");
+  const zodiacOptions = `<option value="none"${zeriState.avoid === "none" ? " selected" : ""}>不指定避沖</option>` +
+    Object.entries(BRANCH_TO_ZODIAC).map(([br, z]) =>
+      `<option value="${br}"${effectiveAvoid === br ? " selected" : ""}>避沖屬${z}（${br}）${br === natalYearBranch ? "・命主本命" : ""}</option>`).join("");
+
+  const gradeCls = (g) => g === "上吉" ? "grade-up" : g === "吉" ? "grade-good" : g === "忌" ? "grade-bad" : "";
+  const rowHtml = (d) => `<tr>
+    <td><strong>${esc(d.dateStr)}</strong>（週${esc(d.weekday)}）<br><small>${esc(d.lunarLabel)} · ${esc(d.dayGZ)}日</small></td>
+    <td><span class="${gradeCls(d.grade)}">${esc(d.grade)}</span>（${d.score}分）</td>
+    <td>${esc(d.jianchu)}日 · ${esc(d.huangdaoGod)}${d.isHuangdao ? "（黃道）" : "（黑道）"}</td>
+    <td>${esc(d.goodTags.join("、") || "—")}</td>
+    <td>${esc(d.badTags.join("、") || `沖${d.clashZodiac}`)}</td>
+    <td><small>${esc(d.goodHours.slice(0, 4).join("、") || "—")}</small></td>
+  </tr>`;
+
+  return `<h3>《協紀辨方書》個人化黃道擇日</h3>
+  <p class="muted">依建除十二神、十二值神黃黑道、天德／月德貴人、歲破月破、月三煞與四離四絕篩選，並支援避開命主生肖沖煞（目前：${esc(avoidLabel)}）。</p>
+  <div class="tool-controls">
+    <div><label for="zr-event">擇日事項</label><select id="zr-event" data-zeri-ctrl>${eventOptions}</select></div>
+    <div><label for="zr-start">起始日期</label><input id="zr-start" type="date" value="${esc(zeriState.start)}" min="1901-01-01" max="2099-12-31" data-zeri-ctrl></div>
+    <div><label for="zr-days">掃描區間</label><select id="zr-days" data-zeri-ctrl>
+      <option value="14"${zeriState.days === 14 ? " selected" : ""}>未來 14 天</option>
+      <option value="30"${zeriState.days === 30 ? " selected" : ""}>未來 30 天</option>
+      <option value="60"${zeriState.days === 60 ? " selected" : ""}>未來 60 天</option>
+    </select></div>
+    <div><label for="zr-avoid">個人生肖避沖</label><select id="zr-avoid" data-zeri-ctrl>${zodiacOptions}</select></div>
+  </div>
+  <h4>精選推薦吉日（共 ${recommended.length} 日，依綜合評分排序）</h4>
+  ${recommended.length
+    ? `<div class="timeline-table"><table><thead><tr><th>日期／干支</th><th>評等</th><th>建除／黃黑道</th><th>吉神宜事</th><th>禁忌／沖煞</th><th>當日推薦黃道吉時</th></tr></thead><tbody>${recommended.map(rowHtml).join("")}</tbody></table></div>`
+    : `<p class="muted">此區間內無上吉／吉日，建議將掃描區間調整為 60 天或更換起始日期。</p>`}
+  <details><summary>展開區間內全部 ${allDays.length} 日明細</summary>
+    <div class="timeline-table"><table><thead><tr><th>日期／干支</th><th>評等</th><th>建除／黃黑道</th><th>吉神宜事</th><th>禁忌／沖煞</th><th>當日推薦黃道吉時</th></tr></thead><tbody>${allDays.map(rowHtml).join("")}</tbody></table></div>
+  </details>`;
+}
+
+// ---------- 《梅花易數》快速占卜渲染 ----------
+function renderMeihua() {
+  const r = meihuaState.result;
+  const levelBadge = (lv, rel) => {
+    const cls = lv === "good" ? "badge badge-mint" : lv === "bad" || lv === "warn" ? "badge badge-warn" : "badge";
+    return `<span class="${cls}">${esc(rel)}</span>`;
+  };
+  const resultHtml = r ? `
+    <section class="classical-card" aria-live="polite">
+      <h4>占斷總覽${r.question ? "｜" + esc(r.question) : ""}</h4>
+      <p class="muted">${esc(r.method)}｜動爻：<strong>第 ${r.movingYao} 爻</strong>｜${esc(r.tiPosition)}</p>
+      <p style="margin-top:8px"><strong>體卦（我方）：</strong>${esc(r.ti.name)}卦（五行屬${esc(r.ti.el)}）— 類象：${esc(r.ti.img)}</p>
+      <p style="margin-top:4px"><strong>先天卦數應期參考：</strong>上下卦數之和 = <strong>${r.timingHint}</strong>（視事件大小參斷日／週／月）</p>
+    </section>
+    <div class="meihua-grid">
+      <article class="hex-card">
+        <h4>本卦（起因現狀）：${esc(r.main.name)}</h4>
+        ${renderYaoStack(r.main.bits, r.movingYao, "動爻")}
+        <p>${esc(r.main.upper.name)}(${esc(r.main.upper.el)})上 ／ ${esc(r.main.lower.name)}(${esc(r.main.lower.el)})下</p>
+        <p style="margin-top:6px">${levelBadge(r.main.level, r.main.rel)} ${esc(r.main.verdict)}</p>
+      </article>
+      <article class="hex-card">
+        <h4>互卦（發展過程）：${esc(r.mutual.name)}</h4>
+        ${renderYaoStack(r.mutual.bits, 0)}
+        <p>${esc(r.mutual.upper.name)}(${esc(r.mutual.upper.el)})上 ／ ${esc(r.mutual.lower.name)}(${esc(r.mutual.lower.el)})下</p>
+        <p class="note">上互對體：${esc(r.mutual.upRel)}｜下互對體：${esc(r.mutual.loRel)}</p>
+      </article>
+      <article class="hex-card">
+        <h4>變卦（最終結果）：${esc(r.changed.name)}</h4>
+        ${renderYaoStack(r.changed.bits, r.movingYao, "變爻")}
+        <p>${esc(r.changed.upper.name)}(${esc(r.changed.upper.el)})上 ／ ${esc(r.changed.lower.name)}(${esc(r.changed.lower.el)})下</p>
+        <p style="margin-top:6px">${levelBadge(r.changed.level, r.changed.rel)} ${esc(r.changed.verdict)}</p>
+        <p class="note">變用類象：${esc(r.changed.yongChanged.img)}</p>
+      </article>
+    </div>` : `<p class="muted">請先輸入想問的小事，選擇「立即時間起卦」、「報數起卦」或「隨機靈感起卦」，即可秒斷起因、過程與結果。</p>`;
+
+  return `<h3>《梅花易數》日常快速占卜</h3>
+  <p class="muted">專為日常決策小事設計（會議提案、買賣詢價、合作意向、尋物方向），不須排本命盤也能隨時起卦。</p>
+  <div class="tool-controls">
+    <div style="grid-column:1/-1"><label for="mh-q">想占問的事情（選填）</label><input id="mh-q" type="text" value="${esc(meihuaState.question)}" placeholder="例如：今天下午的提案能否順利過關？"></div>
+    <div><label for="mh-n1">報數 1（上卦）</label><input id="mh-n1" type="number" min="1" value="${esc(meihuaState.n1)}" placeholder="例如 7"></div>
+    <div><label for="mh-n2">報數 2（下卦）</label><input id="mh-n2" type="number" min="1" value="${esc(meihuaState.n2)}" placeholder="例如 18"></div>
+    <div><label for="mh-n3">報數 3（動爻，選填）</label><input id="mh-n3" type="number" min="1" value="${esc(meihuaState.n3)}" placeholder="留空則取兩數和"></div>
+    <div style="grid-column:1/-1" class="meihua-actions">
+      <button type="button" class="primary" style="flex:0 1 auto" data-meihua-time>立即時間起卦（當下農曆時辰）</button>
+      <button type="button" data-meihua-num>以輸入報數起卦</button>
+      <button type="button" data-meihua-rand>隨機靈感起卦</button>
+    </div>
+  </div>
+  ${meihuaState.error ? `<p id="status" role="alert">${esc(meihuaState.error)}</p>` : ""}
+  ${resultHtml}`;
 }
 
 // ---------- 一鍵複製結構化 Markdown 報告 ----------
@@ -665,6 +814,12 @@ function render() {
     button.tabIndex = active ? 0 : -1;
   }
   output.setAttribute("aria-labelledby", "tab-" + selected);
+  if (selected === "zeri") { output.innerHTML = renderZeri(); return; }
+  if (selected === "meihua") { output.innerHTML = renderMeihua(); return; }
+  if (!data) {
+    output.innerHTML = "<h3>請先輸入出生資料</h3><p>填寫上方出生資料並點擊排盤，即可查看本命五盤；或直接使用「黃道擇日」與「梅花易數占卜」頁籤。</p>";
+    return;
+  }
   if (data.unknown) output.innerHTML = renderPartial(data.day, data.gender, data.zone);
   else if (selected === "bazi") output.innerHTML = renderBazi(data.chinese, timelineView(), data.baziClassical, snapshot?.bazi);
   else if (selected === "ziwei") output.innerHTML = renderZiwei(data.chinese.ziwei, data.ziweiReading, timelineView(), snapshot?.ziwei, data.qintian);
@@ -768,3 +923,11 @@ $("#demo").addEventListener("click", () => {
   syncLocationFields();
   form.requestSubmit();
 });
+for (const [btnId, tab] of [["#quick-zeri", "zeri"], ["#quick-meihua", "meihua"]]) {
+  $(btnId)?.addEventListener("click", () => {
+    results.hidden = false;
+    if (!data) $("#result-meta").textContent = "免排盤快速工具模式（若先輸入出生資料，擇日將自動避開你的生肖沖煞）";
+    turnTab(tab, true);
+    results.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+}

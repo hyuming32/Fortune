@@ -86,6 +86,16 @@ button{color:var(--fg);border:1px solid var(--border);border-radius:9px;backgrou
 .wuyun-card{background:var(--inner);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
 .wuyun-card h4{color:var(--gold);margin-bottom:8px}
 .step-active{background:#1d3538;font-weight:600}
+.quick-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.quick-tools button{font-size:14px;min-height:38px;color:var(--mint);border-color:var(--mint)}
+.quick-tools button:hover{background:#1b3634}
+.tool-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px 14px;margin:12px 0 18px;padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--inner)}
+.tool-controls label{font-size:14px;color:var(--muted);margin-bottom:4px}
+.tool-controls input,.tool-controls select{height:40px;font-size:14px}
+.meihua-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.meihua-actions button{min-height:40px;font-size:14px}
+.meihua-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:14px 0 18px}
+.grade-up{color:var(--gold);font-weight:700}.grade-good{color:var(--mint);font-weight:600}.grade-bad{color:#ffb4b4}
 .pillars,.palaces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .pillar,.palace{background:var(--inner);border:1px solid var(--border);border-radius:10px;padding:11px 13px}
 .pillar{text-align:center}.pillar strong{display:block;font-size:33px;color:var(--mint);margin:4px 0}
@@ -207,7 +217,7 @@ caption{text-align:left;color:var(--muted);margin-bottom:8px}td,th{padding:5px 6
     <div><label for="opt-house">西洋占星分宮制</label><select id="opt-house"><option value="placidus" selected>Placidus 分宮制（預設）</option><option value="whole-sign">整宮制（Whole Sign）</option></select></div>
   </div>
 </details>
-<div class="buttonrow"><button class="primary" type="submit">排出五合一命盤 →</button><button type="button" id="demo">載入範例</button></div>
+<div class="buttonrow"><button class="primary" type="submit">排出七合一命盤 →</button><button type="button" id="demo">載入範例</button></div>
 <p id="status" role="alert"></p>
 </form>
 <aside class="box" aria-label="結果內容"><h2>排盤結果</h2>
@@ -215,9 +225,13 @@ caption{text-align:left;color:var(--muted);margin-bottom:8px}td,th{padding:5px 6
 <div class="preview"><span class="icon gold" aria-hidden="true">▦</span><div><b class="gold">紫微斗數（三合＋欽天四化）</b><small>十二宮星曜、來因宮、離心／向心自化與點擊飛星</small></div></div>
 <div class="preview"><span class="icon mint" aria-hidden="true">▥</span><div><b class="mint">子平八字（三書整合）</b><small>格局、月令司令、喜用五行、空亡長生與歲運合沖</small></div></div>
 <div class="preview"><span class="icon blue" aria-hidden="true">◎</span><div><b class="blue">西洋占星</b><small>十大行星、北交點、幸運點、Placidus／整宮與行運</small></div></div>
-<div class="preview"><span class="icon gold" aria-hidden="true">☰</span><div><b class="gold">河洛易經卦 × 五運六氣</b><small>八字轉先後天卦與元堂爻、黃帝內經體質與年度養生</small></div></div>
+<div class="preview"><span class="icon gold" aria-hidden="true">☰</span><div><b class="gold">河洛易經 × 五運六氣 × 擇日 × 梅花占卜</b><small>先後天卦、體質養生、個人化黃道擇日與極速占卜</small></div></div>
 </div>
-<p class="sequence">五盤同參 → 跨系統時間軸共鳴 → 一鍵複製 Markdown</p>
+<p class="sequence">七合一全滿貫 → 跨系統共鳴 → 日常擇日與決策快占</p>
+<div class="quick-tools">
+  <button type="button" id="quick-zeri">免排盤・直接查黃道擇日 →</button>
+  <button type="button" id="quick-meihua">免排盤・直接梅花易數占卜 →</button>
+</div>
 </aside></div>
 <section id="timeline" class="box" hidden aria-labelledby="timeline-title">
 <h2 id="timeline-title">人生時間軸</h2>
@@ -243,6 +257,8 @@ caption{text-align:left;color:var(--muted);margin-bottom:8px}td,th{padding:5px 6
 <button type="button" role="tab" id="tab-west" aria-controls="chart-panel" data-chart="west">西洋占星</button>
 <button type="button" role="tab" id="tab-heluo" aria-controls="chart-panel" data-chart="heluo">河洛易經卦</button>
 <button type="button" role="tab" id="tab-wuyun" aria-controls="chart-panel" data-chart="wuyun">五運六氣養生</button>
+<button type="button" role="tab" id="tab-zeri" aria-controls="chart-panel" data-chart="zeri">黃道擇日</button>
+<button type="button" role="tab" id="tab-meihua" aria-controls="chart-panel" data-chart="meihua">梅花易數占卜</button>
 </div><div id="chart-panel" role="tabpanel" tabindex="0"></div>
 </section>
 <details><summary>排盤設定與版本</summary>
