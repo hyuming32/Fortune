@@ -5,6 +5,8 @@ import {
 import { westAnalysis, westDetails, withBirthTimeSamples } from "./western-reading/reading.mjs";
 import { baziReading } from "./bazi-reading/reading.mjs";
 import { ziweiReading } from "./ziwei-reading/reading.mjs";
+import { majorStars } from "./ziwei-reading/major-stars.mjs";
+import { portraits } from "./ziwei-reading/portraits.mjs";
 import { changeYear, queryStamp, ymd, clock as timelineClock } from "./timeline/calendar.mjs";
 import { ziweiTimeline, ziweiAt } from "./timeline/ziwei.mjs";
 import { baziTimeline, baziAt } from "./timeline/bazi.mjs";
@@ -22,6 +24,13 @@ const output = $("#chart-panel");
 let selected = "ziwei", data = null;
 let snapshot = null;
 let queued = 0;
+let selectedZodiac = null;
+const zodiacArt = JSON.parse($("#zodiac-art-data").textContent);
+const ziweiArt = JSON.parse($("#ziwei-art-data").textContent);
+const portraitDialog = $("#ziwei-portrait");
+const portraitSelect = $("#ziwei-portrait-select");
+for (const name of Object.keys(portraits)) portraitSelect.add(new Option(name, name));
+const zodiacNames = "Aries Taurus Gemini Cancer Leo Virgo Libra Scorpio Sagittarius Capricorn Aquarius Pisces".split(" ");
 const slider=$("#timeline-slider"), yearInput=$("#timeline-year"), queryDate=$("#timeline-date");
 const queryClock=$("#timeline-clock"), orbInput=$("#timeline-orb");
 const syncYear = () => {
@@ -124,8 +133,25 @@ ${item.limit ? `<p class="reading-limit"><strong>判讀範圍</strong> ${esc(ite
 output.addEventListener("click", (event) => {
   const target = event.target.closest("[data-reading]");
   if (target) document.getElementById(target.dataset.reading)?.focus();
+  const portrait = event.target.closest("[data-ziwei-star]");
+  if (portrait) {
+    portraitSelect.value = portrait.dataset.ziweiStar;
+    renderPortrait();
+    portraitDialog.showModal();
+  }
 });
 
+function renderPortrait() {
+  const name = portraitSelect.value;
+  const [, person] = portraits[name];
+  const img = $("#ziwei-portrait-image");
+  img.src = ziweiArt[name];
+  img.alt = name + "・" + person + "工筆人物插畫";
+  $("#ziwei-portrait-name").textContent = name + "・" + person;
+  $("#ziwei-portrait-trait").textContent = majorStars[name].core + "。";
+}
+portraitSelect.addEventListener("change", renderPortrait);
+$("#ziwei-portrait-close").addEventListener("click", () => portraitDialog.close());
 
 function renderBazi(data,period) {
   const {summary, expanded} = baziReading(data);
@@ -139,7 +165,10 @@ function renderZiwei(z,reading,period,flow) {
   const overlays=new Map((flow?.overlays??[]).map(p=>[p.branch,p]));
   const cards = z.palaces.map(p=>{
     const [row,col] = locations[p.earthlyBranch];
-    const principal = p.majorStars.map(s=>s.name+(s.mutagen?"化"+s.mutagen:"")+(s.brightness?" "+s.brightness:"")).join("　");
+    const principal = p.majorStars.map(s => {
+      const status = [s.mutagen && "化" + s.mutagen, s.brightness].filter(Boolean).join(" · ");
+      return `<li><button class="ziwei-star" type="button" data-ziwei-star="${esc(s.name)}" aria-haspopup="dialog">${esc(s.name)}</button>${status ? `<small>${esc(status)}</small>` : ""}</li>`;
+    }).join("");
     const second = p.minorStars.map(s=>s.name+(s.mutagen?"化"+s.mutagen:"")).join("　");
     const overlay=overlays.get(p.earthlyBranch);
     const stack=overlay?`<div class="palace-overlays">
@@ -148,12 +177,43 @@ function renderZiwei(z,reading,period,flow) {
     </div>`:"";
     return `<article class="palace${p.name==="命宮"?" central":""}" style="grid-area:${row}/${col}">
     <h4>${esc(p.name)} <small>${esc(p.heavenlyStem+p.earthlyBranch)}</small></h4>
-    <p>${esc(principal||"無十四主星")}</p><p class="muted">${esc(second)}</p>${p.isBodyPalace?"<p>身宮</p>":""}${stack}</article>`;
+    ${principal ? `<ul class="ziwei-stars">${principal}</ul>` : "<p>無十四主星</p>"}<p class="muted">${esc(second)}</p>${p.isBodyPalace?"<p>身宮</p>":""}${stack}</article>`;
   }).join("");
   const { summary, details } = reading;
-  return `<h3>十二宮本命盤</h3><div class="palaces">${cards}
+  return `<div class="ziwei-chart-heading"><h3>十二宮本命盤</h3>
+  <button type="button" data-ziwei-star="紫微" aria-haspopup="dialog">十四主星圖鑑</button></div>
+  <div class="palaces">${cards}
   <article class="palace center"><strong>${esc(z.fiveElementsClass)}</strong><p>${esc(z.lunarDate)}　${esc(z.time)}</p></article></div>${period}${blocks(summary,details)}`;
 }
+function renderZodiacGallery(sunSign) {
+  const index = selectedZodiac ?? sunSign ?? 0;
+  const options = signs.map((sign, i) =>
+    `<option value="${i}"${i===index?" selected":""}>${sign}座</option>`).join("");
+  return `<section class="zodiac-gallery" aria-labelledby="zodiac-gallery-title">
+    <div class="zodiac-gallery-heading">
+      <div><h3 id="zodiac-gallery-title">十二星座星線圖</h3>
+      ${sunSign===undefined?"":`<p class="muted">本命太陽 · ${signs[sunSign]}座</p>`}</div>
+      <label>瀏覽星座<select data-zodiac-select>${options}</select></label>
+    </div>
+    <figure class="zodiac-art">
+      <img src="${zodiacArt[index]}" alt="${signs[index]}座金色星線插畫" width="960" height="720">
+      <figcaption aria-hidden="true"${index===1?" hidden":""}>${signs[index]}座<span>${zodiacNames[index].toUpperCase()}</span></figcaption>
+    </figure>
+    <p class="note">星點與連線為藝術示意。</p>
+  </section>`;
+}
+output.addEventListener("change", event => {
+  if (!event.target.matches("[data-zodiac-select]")) return;
+  selectedZodiac = Number(event.target.value);
+  const figure = output.querySelector(".zodiac-art");
+  const img = figure.querySelector("img");
+  const caption = figure.querySelector("figcaption");
+  img.src = zodiacArt[selectedZodiac];
+  img.alt = signs[selectedZodiac] + "座金色星線插畫";
+  caption.firstChild.textContent = signs[selectedZodiac] + "座";
+  caption.querySelector("span").textContent = zodiacNames[selectedZodiac].toUpperCase();
+  caption.hidden = selectedZodiac === 1;
+});
 function renderWest(w,period) {
   const svg = (tag,attrs,txt="")=>`<${tag} ${attrs}>${txt}</${tag}>`;
   const point = (lon,r) => {
@@ -191,9 +251,12 @@ function renderWest(w,period) {
     <tbody>${rows}<tr><th>上升</th><td colspan="2">${esc(signDegree(w.asc))}</td></tr>
     <tr><th>天頂</th><td colspan="2">${esc(signDegree(w.mc))}</td></tr></tbody></table>`;
   return `<h3>西洋本命盤</h3><div class="western">${wheel}${table}</div>
-    <p class="muted">主要相位容許度 5°。R 代表逆行。</p>${period}${blocks(westAnalysis(w),westDetails(w))}`;
+    <p class="muted">主要相位容許度 5°。R 代表逆行。</p>${renderZodiacGallery(w.points[0].sign)}${period}${blocks(westAnalysis(w),westDetails(w))}`;
 }
 function renderPartial(date, gender, zone) {
+  if (selected==="west") {
+    return "<h3>需要出生時間</h3><p>西洋星盤的上升和宮位需要出生時間。</p>" + renderZodiacGallery();
+  }
   const hours=["00:00","12:00","23:59"];
   const charts=hours.flatMap(hour=>{
     try {return [chineseCharts(readCivil(date,hour,zone),gender,zone)];} catch {return [];}
@@ -251,6 +314,7 @@ form.addEventListener("submit",event=>{
     }
     $("#result-meta").textContent=[day,unknown.checked?"時間不確定":time,label,
       chinese?.daylightConversion?"中式盤換算標準時間 "+chinese.localTime:""].filter(Boolean).join("　·　");
+    selectedZodiac=null;
     selected=unknown.checked?"bazi":"ziwei";
     $("#timeline").hidden=false;
     $("#timeline-controls").hidden=unknown.checked;

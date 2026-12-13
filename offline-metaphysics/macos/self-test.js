@@ -25,6 +25,13 @@
       panel.textContent.includes('早 5 分鐘，太陽會從第 9 宮進入第 10 宮'), '西洋星盤或相位／交界判讀有誤');
     check(panel.querySelectorAll('.reading').length >= 15 && panel.textContent.includes('你的核心決策驅動力') &&
       panel.textContent.includes('你如何思考與溝通'), '西洋未顯示守護鏈及分主題解讀');
+    const zodiacSelect = panel.querySelector('[data-zodiac-select]');
+    check(zodiacSelect?.options.length === 12 && zodiacSelect.value === '9', '星線圖未預選本命太陽星座');
+    zodiacSelect.value = '1';
+    zodiacSelect.dispatchEvent(new Event('change', {bubbles:true}));
+    const zodiacImage = panel.querySelector('.zodiac-art img');
+    await zodiacImage.decode();
+    check(zodiacImage.alt.includes('金牛座') && zodiacImage.naturalWidth > 0, '星線圖切換失敗');
 
     const edit = async (selector,value) => {
       const node=$(selector);
@@ -94,7 +101,7 @@
     check($('#timeline-controls').hidden && $('#time').disabled && panel.textContent.includes('八字日期參考'), '無出生時間沒有顯示日期參考');
     $('#tab-west').click();
     check(panel.textContent.includes('需要出生時間') && !panel.querySelector('svg'), '無出生時間仍排出完整西洋盤');
-    check(performance.getEntriesByType('resource').length === 0, '頁面發出額外資源請求');
+    check(performance.getEntriesByType('resource').every(entry => entry.name.startsWith('data:')), '頁面發出額外資源請求');
     return 'passed';
   } catch (error) { return error.message; }
 })()
