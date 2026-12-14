@@ -1,0 +1,21 @@
+{
+  "name": "fortune-offline-metaphysics",
+  "version": "2.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Fortune 命理工作台：純離線排盤工具原始碼",
+  "scripts": {
+    "build": "node scripts/build-page.mjs",
+    "optimize-art": "node scripts/optimize-art.mjs",
+    "test": "node scripts/run-verify.mjs"
+  },
+  "dependencies": {
+    "astronomy-engine": "2.1.19",
+    "iztro": "2.6.5",
+    "lunar-javascript": "1.7.9"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "sharp": "^0.34.5"
+  }
+}

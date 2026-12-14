@@ -16,3 +16,13 @@
 - **線上體驗（GitHub Pages）**：[https://hyuming32.github.io/Fortune/](https://hyuming32.github.io/Fortune/)
 - **離線網頁版**：下載 [index.html](index.html)，以 Chrome 或 Safari 開啟即可離線使用。
 - **原始碼**：位於 `offline-metaphysics/` 目錄。
+
+## 開發與重建
+原始碼在 `offline-metaphysics/`，根目錄的 `index.html` 由它產生，請勿直接修改。需要 Node.js 18 以上。
+
+```sh
+cd offline-metaphysics
+npm ci          # 依 package-lock.json 安裝固定版本的依賴
+npm test        # 執行各模組的 verify 驗證
+npm run build   # 重新產生 ../index.html
+```

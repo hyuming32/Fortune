@@ -142,13 +142,15 @@ export function heluoAnalysis(pillars, gender, currentAge = 30) {
   const newUpper = BITS_TO_NAME[flipped.slice(3, 6).join("")];
   const postHex = buildHexagram(newLower, newUpper); // 上下易位
   const postBits = [...flipped.slice(3, 6), ...flipped.slice(0, 3)];
+  // 元堂隨所在卦體一同易位：內卦爻升至外卦（+3），外卦爻降至內卦（-3）
+  const postYuantang = yuantang <= 3 ? yuantang + 3 : yuantang - 3;
 
   // 陽九陰六大運（先天卦走前半生、後天卦走後半生）
   const schedule = [];
   let age = 1;
-  for (const [phase, hex, bits] of [["先天卦運", preHex, preBits], ["後天卦運", postHex, postBits]]) {
+  for (const [phase, hex, bits, start] of [["先天卦運", preHex, preBits, yuantang], ["後天卦運", postHex, postBits, postYuantang]]) {
     for (let step = 0; step < 6; step++) {
-      const yaoPos = ((yuantang - 1 + step) % 6) + 1;
+      const yaoPos = ((start - 1 + step) % 6) + 1;
       const isYang = bits[yaoPos - 1] === 1;
       const years = isYang ? 9 : 6;
       const fromAge = age;
@@ -167,6 +169,7 @@ export function heluoAnalysis(pillars, gender, currentAge = 30) {
   return {
     heavenSum, earthSum, hNum, eNum,
     preHex, preBits, yuantang, yuantangLabel: YAO_NAMES[yuantang - 1],
-    postHex, postBits, schedule, activeLuck,
+    postHex, postBits, postYuantang, postYuantangLabel: YAO_NAMES[postYuantang - 1],
+    schedule, activeLuck,
   };
 }

@@ -48,9 +48,9 @@ const degree = Math.PI / 180;
 const wrap = (n) => ((n % 360) + 360) % 360;
 export const distance = (a, b) => Math.abs(wrap(a - b + 180) - 180);
 const rad = (n) => n * degree;
-const zh = (s) => s.replace(/[财伤杀枭禄阳阴种谷蛰满处]/g, (c) => ({
+const zh = (s) => s.replace(/[财伤杀枭禄阳阴种谷惊蛰满处]/g, (c) => ({
   财:"財",伤:"傷",杀:"殺",枭:"梟",禄:"祿",阳:"陽",阴:"陰",
-  种:"種",谷:"穀",蛰:"蟄",满:"滿",处:"處",
+  种:"種",谷:"穀",惊:"驚",蛰:"蟄",满:"滿",处:"處",
 })[c]);
 
 const STEMS = "甲乙丙丁戊己庚辛壬癸";

@@ -573,9 +573,9 @@ function renderHeluo(heluo) {
     </article>
     <article class="hex-card">
       <h4>後天運化卦：${esc(heluo.postHex.name)}（${esc(heluo.postHex.upper)}上${esc(heluo.postHex.lower)}下）</h4>
-      ${renderYaoStack(heluo.postBits, 0)}
+      ${renderYaoStack(heluo.postBits, heluo.postYuantang)}
       <p>${esc(heluo.postHex.summary)}</p>
-      <p class="note">由先天卦元堂爻變動並上下易位而成，主導後半生轉折與修煉方向。</p>
+      <p class="note">由先天卦元堂爻變動並上下易位而成，元堂隨之移至${esc(heluo.postYuantangLabel)}，主導後半生轉折與修煉方向。</p>
     </article>
   </div>
   <section class="classical-card">
