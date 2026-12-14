@@ -52,7 +52,7 @@ assert.equal(baziAt(male.pillars,bm,lichun-1000,birth).value,"乙巳");
 assert.equal(baziAt(male.pillars,bm,lichun,birth).value,"丙午");
 const exactForward=baziTimeline(lichun,chineseCharts(new Date(lichun),"男").pillars,"男");
 const exactBackward=baziTimeline(lichun,chineseCharts(new Date(lichun),"女").pillars,"女");
-assert.equal(exactForward.term,"惊蛰");
+assert.equal(exactForward.term,"驚蟄");
 assert.equal(exactBackward.seconds,0);
 
 const testNodes = (symbols) => symbols.map((value,i)=>({
